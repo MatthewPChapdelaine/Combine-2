@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automated Content Extractor</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+        }
+        #status {
+            background: #252526;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            min-height: 400px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .progress {
+            color: #4ec9b0;
+        }
+        .error {
+            color: #f48771;
+        }
+        .success {
+            color: #4fc1ff;
+        }
+        button {
+            background: #0e639c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 3px;
+            margin-right: 10px;
+        }
+        button:hover {
+            background: #1177bb;
+        }
+        button:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <h1>Automated Claude AI Content Extractor</h1>
+    <button id="startBtn" onclick="startExtraction()">Start Extraction</button>
+    <button id="downloadBtn" onclick="downloadMarkdown()" disabled>Download Markdown</button>
+    <button id="copyBtn" onclick="copyToClipboard()" disabled>Copy to Clipboard</button>
+    <div id="status"></div>
+
+    <script>
+        const urls = [
+            "https://claude.ai/share/8c08e9ea-0c83-4f21-9b30-2c0329a2f12b",
+            "https://claude.ai/share/5dff410b-f108-400b-97dd-d7203de2ee37",
+            "https://claude.ai/share/a2b7a641-5436-4fd1-9ee7-ddb62683b3d0",
+            "https://claude.ai/share/e58ba961-c87d-4ed6-bcb7-451cea388e40",
+            "https://claude.ai/share/6071a8fc-0294-4bcf-b8ee-8144b7247884",
+            "https://claude.ai/share/34563067-03eb-4dee-8ac4-ac842c41e4f6",
+            "https://claude.ai/share/d20675a2-abbe-4cb9-b722-30097ec64dfc",
+            "https://claude.ai/share/6b6c4418-9e5f-4126-80f2-6e5f8327c75e",
+            "https://claude.ai/share/27d5af5b-aceb-4ea5-a438-b8a90150139c",
+            "https://claude.ai/share/228bccbe-dec5-4433-a58a-d179bea985a2",
+            "https://claude.ai/share/b6e63e66-1a0c-421c-a11f-19440eacb5a3",
+            "https://claude.ai/share/a2d1c1db-0bbe-42e9-8839-3b4569a78918",
+            "https://claude.ai/share/a5d246f1-eaa2-4149-b00c-86be4f837f7c",
+            "https://claude.ai/share/84a8c2ad-fdde-4961-844b-6c4376744be0",
+            "https://claude.ai/share/efedd9c7-d74c-4213-93bf-e9129c57f812",
+            "https://claude.ai/share/d906578b-c567-48ae-adf3-2fe322496f16",
+            "https://claude.ai/share/53edece3-eba9-4c89-b799-5bca97210795",
+            "https://claude.ai/share/b5982055-ee79-474b-9d2d-0c9818910fba",
+            "https://claude.ai/share/d9073f65-ea10-4496-af36-cda8a80f7384",
+            "https://claude.ai/share/bda47560-de1c-4ed6-9e8e-436f2d6c9761",
+            "https://claude.ai/share/69cb3169-6031-426c-9f26-77c2adbfe17a"
+        ];
+
+        let extractedContent = '';
+        const statusDiv = document.getElementById('status');
+
+        function log(message, type = 'progress') {
+            const line = document.createElement('div');
+            line.className = type;
+            line.textContent = message;
+            statusDiv.appendChild(line);
+            statusDiv.scrollTop = statusDiv.scrollHeight;
+        }
+
+        function extractText(html) {
+            const temp = document.createElement('div');
+            temp.innerHTML = html;
+            
+            // Remove script and style elements
+            const scripts = temp.getElementsByTagName('script');
+            const styles = temp.getElementsByTagName('style');
+            while(scripts.length > 0) scripts[0].remove();
+            while(styles.length > 0) styles[0].remove();
+            
+            // Get text content
+            let text = temp.textContent || temp.innerText || '';
+            
+            // Clean up whitespace
+            text = text.replace(/\s+/g, ' ').trim();
+            
+            return text;
+        }
+
+        async function fetchWithProxy(url) {
+            // Try direct fetch first
+            try {
+                const response = await fetch(url, {
+                    mode: 'cors',
+                    headers: {
+                        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+                    }
+                });
+                return await response.text();
+            } catch (error) {
+                // If CORS fails, try with a CORS proxy
+                const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+                const response = await fetch(proxyUrl);
+                return await response.text();
+            }
+        }
+
+        async function startExtraction() {
+            const startBtn = document.getElementById('startBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            
+            startBtn.disabled = true;
+            statusDiv.innerHTML = '';
+            
+            extractedContent = '# Extracted Content from Claude AI Conversations\n\n';
+            extractedContent += `Extracted on: ${new Date().toISOString()}\n\n`;
+            extractedContent += '---\n\n';
+            
+            log('Starting extraction of 21 Claude AI conversations...', 'success');
+            log('');
+            
+            for (let i = 0; i < urls.length; i++) {
+                const url = urls[i];
+                log(`Processing link ${i + 1}/${urls.length}: ${url}`, 'progress');
+                
+                extractedContent += `## Link ${i + 1}: ${url}\n\n`;
+                
+                try {
+                    const html = await fetchWithProxy(url);
+                    const text = extractText(html);
+                    
+                    if (text && text.length > 100) {
+                        // Limit to 5000 characters per link
+                        const excerpt = text.substring(0, 5000);
+                        extractedContent += excerpt + '\n\n';
+                        if (text.length > 5000) {
+                            extractedContent += '*[Content truncated for brevity]*\n\n';
+                        }
+                        log(`✓ Extracted ${text.length} characters`, 'success');
+                    } else {
+                        extractedContent += '*Content could not be extracted or page is restricted*\n\n';
+                        log('⚠ No content extracted', 'error');
+                    }
+                } catch (error) {
+                    extractedContent += `*Error extracting content: ${error.message}*\n\n`;
+                    log(`✗ Error: ${error.message}`, 'error');
+                }
+                
+                extractedContent += '---\n\n';
+                
+                // Small delay to avoid rate limiting
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+            
+            log('', 'progress');
+            log('Extraction complete! You can now download or copy the content.', 'success');
+            
+            downloadBtn.disabled = false;
+            copyBtn.disabled = false;
+            startBtn.disabled = false;
+        }
+
+        function downloadMarkdown() {
+            const blob = new Blob([extractedContent], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Extracted_Content.md';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            log('Downloaded Extracted_Content.md', 'success');
+        }
+
+        async function copyToClipboard() {
+            try {
+                await navigator.clipboard.writeText(extractedContent);
+                log('Copied to clipboard!', 'success');
+            } catch (error) {
+                log('Failed to copy to clipboard', 'error');
+            }
+        }
+    </script>
+</body>
+</html>
