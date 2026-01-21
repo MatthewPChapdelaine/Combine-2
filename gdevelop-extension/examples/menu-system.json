@@ -1,0 +1,141 @@
+{
+  "name": "Combine Research - Menu System Example",
+  "description": "Example GDevelop scene showing a menu system that lists all 21 expansion packs",
+  "instructions": [
+    "1. Create a new scene in GDevelop",
+    "2. Add the following objects:",
+    "   - Sprite: Background",
+    "   - Text: SceneTitle (text: 'Combine Research Library')",
+    "   - Text: MenuItem (create 21 instances, arranged vertically)",
+    "   - Text: DisciplineLabel (one per MenuItem, smaller font)",
+    "   - Sprite: SelectionHighlight",
+    "3. Add these events:"
+  ],
+  "events": [
+    {
+      "type": "comment",
+      "comment": "Initialize expansion pack data at scene start"
+    },
+    {
+      "conditions": [
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "parameters": []
+        }
+      ],
+      "actions": [
+        {
+          "type": "CombineResearch::LoadAllExpansions",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "type": "comment",
+      "comment": "Loop through all menu items and set their text"
+    },
+    {
+      "conditions": [
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "parameters": []
+        }
+      ],
+      "actions": [
+        {
+          "type": "BuiltinCommonInstructions::Repeat",
+          "parameters": ["21"],
+          "subInstructions": [
+            {
+              "type": "Text::SetString",
+              "parameters": [
+                "MenuItem",
+                "CombineResearch::GetExpansionTitle(Variable(RepeatIndex) + 1)",
+                "="
+              ]
+            },
+            {
+              "type": "Text::SetString",
+              "parameters": [
+                "DisciplineLabel",
+                "CombineResearch::GetExpansionDiscipline(Variable(RepeatIndex) + 1)",
+                "="
+              ]
+            },
+            {
+              "type": "SetNumberVariable",
+              "parameters": [
+                "MenuItem.ExpansionID",
+                "=",
+                "Variable(RepeatIndex) + 1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "comment",
+      "comment": "Handle menu item hover"
+    },
+    {
+      "conditions": [
+        {
+          "type": "BuiltinCommonInstructions::MouseNearObject",
+          "parameters": ["MenuItem", "10", "yes"]
+        }
+      ],
+      "actions": [
+        {
+          "type": "SetPosition",
+          "parameters": [
+            "SelectionHighlight",
+            "MenuItem.X()",
+            "MenuItem.Y()"
+          ]
+        },
+        {
+          "type": "ShowObject",
+          "parameters": ["SelectionHighlight", "yes"]
+        }
+      ]
+    },
+    {
+      "type": "comment",
+      "comment": "Handle menu item click"
+    },
+    {
+      "conditions": [
+        {
+          "type": "BuiltinCommonInstructions::MouseButtonPressed",
+          "parameters": ["Left"]
+        },
+        {
+          "type": "BuiltinCommonInstructions::PickNearest",
+          "parameters": ["MenuItem", "MouseX()", "MouseY()"]
+        }
+      ],
+      "actions": [
+        {
+          "type": "SetGlobalNumberVariable",
+          "parameters": [
+            "SelectedExpansionID",
+            "=",
+            "MenuItem.Variable(ExpansionID)"
+          ]
+        },
+        {
+          "type": "BuiltinCommonInstructions::ChangeScene",
+          "parameters": ["ContentViewer"]
+        }
+      ]
+    }
+  ],
+  "tips": [
+    "Style the text objects to match your game theme",
+    "Add hover effects using color changes or scaling",
+    "Consider pagination if displaying all 21 items is too many",
+    "Add search/filter functionality using string comparisons",
+    "Use external layouts to reuse the menu in multiple scenes"
+  ]
+}

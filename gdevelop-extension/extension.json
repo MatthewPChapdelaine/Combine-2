@@ -1,0 +1,242 @@
+{
+  "author": "Combine Research System",
+  "category": "Advanced",
+  "extensionNamespace": "CombineResearch",
+  "fullName": "Combine Research Content System",
+  "helpPath": "",
+  "iconUrl": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIGZpbGw9IiMyMzFmMjAiLz48dGV4dCB4PSI1MCUiIHk9IjUwJSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE4IiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIj5DPC90ZXh0Pjwvc3ZnPg==",
+  "name": "CombineResearch",
+  "previewIconUrl": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIGZpbGw9IiMyMzFmMjAiLz48dGV4dCB4PSI1MCUiIHk9IjUwJSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE4IiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIj5DPC90ZXh0Pjwvc3ZnPg==",
+  "shortDescription": "Modular content system for loading expansion packs into any game theme",
+  "version": "1.0.0",
+  "description": "The Combine Research extension allows you to load modular expansion packs containing narrative content, research topics, and interactive dialogue trees into any GDevelop game. Perfect for educational games, narrative adventures, and knowledge-based experiences.",
+  "tags": ["content", "narrative", "research", "educational", "modular"],
+  "eventsBasedBehaviors": [
+    {
+      "description": "Manages expansion pack content loading and navigation",
+      "fullName": "Content Navigator",
+      "name": "ContentNavigator",
+      "objectType": "",
+      "eventsFunctions": [
+        {
+          "description": "Load an expansion pack by ID",
+          "fullName": "Load Expansion Pack",
+          "functionType": "Action",
+          "name": "LoadExpansionPack",
+          "sentence": "Load expansion pack _PARAM1_ into _PARAM0_",
+          "events": [],
+          "parameters": [
+            {
+              "description": "Object",
+              "name": "Object",
+              "type": "object"
+            },
+            {
+              "description": "Expansion pack ID (1-21)",
+              "name": "ExpansionID",
+              "type": "expression"
+            },
+            {
+              "description": "Behavior",
+              "name": "Behavior",
+              "supplementaryInformation": "CombineResearch::ContentNavigator",
+              "type": "behavior"
+            }
+          ],
+          "objectGroups": []
+        },
+        {
+          "description": "Get the title of the currently loaded expansion",
+          "fullName": "Get Current Title",
+          "functionType": "StringExpression",
+          "name": "GetCurrentTitle",
+          "sentence": "",
+          "events": [],
+          "parameters": [
+            {
+              "description": "Object",
+              "name": "Object",
+              "type": "object"
+            },
+            {
+              "description": "Behavior",
+              "name": "Behavior",
+              "supplementaryInformation": "CombineResearch::ContentNavigator",
+              "type": "behavior"
+            }
+          ],
+          "objectGroups": []
+        },
+        {
+          "description": "Get the description of the currently loaded expansion",
+          "fullName": "Get Current Description",
+          "functionType": "StringExpression",
+          "name": "GetCurrentDescription",
+          "sentence": "",
+          "events": [],
+          "parameters": [
+            {
+              "description": "Object",
+              "name": "Object",
+              "type": "object"
+            },
+            {
+              "description": "Behavior",
+              "name": "Behavior",
+              "supplementaryInformation": "CombineResearch::ContentNavigator",
+              "type": "behavior"
+            }
+          ],
+          "objectGroups": []
+        },
+        {
+          "description": "Get the discipline of the currently loaded expansion",
+          "fullName": "Get Current Discipline",
+          "functionType": "StringExpression",
+          "name": "GetCurrentDiscipline",
+          "sentence": "",
+          "events": [],
+          "parameters": [
+            {
+              "description": "Object",
+              "name": "Object",
+              "type": "object"
+            },
+            {
+              "description": "Behavior",
+              "name": "Behavior",
+              "supplementaryInformation": "CombineResearch::ContentNavigator",
+              "type": "behavior"
+            }
+          ],
+          "objectGroups": []
+        },
+        {
+          "description": "Get the full content of the currently loaded expansion",
+          "fullName": "Get Current Content",
+          "functionType": "StringExpression",
+          "name": "GetCurrentContent",
+          "sentence": "",
+          "events": [],
+          "parameters": [
+            {
+              "description": "Object",
+              "name": "Object",
+              "type": "object"
+            },
+            {
+              "description": "Behavior",
+              "name": "Behavior",
+              "supplementaryInformation": "CombineResearch::ContentNavigator",
+              "type": "behavior"
+            }
+          ],
+          "objectGroups": []
+        },
+        {
+          "description": "Check if an expansion pack is currently loaded",
+          "fullName": "Is Loaded",
+          "functionType": "Condition",
+          "name": "IsLoaded",
+          "sentence": "_PARAM0_ has loaded an expansion pack",
+          "events": [],
+          "parameters": [
+            {
+              "description": "Object",
+              "name": "Object",
+              "type": "object"
+            },
+            {
+              "description": "Behavior",
+              "name": "Behavior",
+              "supplementaryInformation": "CombineResearch::ContentNavigator",
+              "type": "behavior"
+            }
+          ],
+          "objectGroups": []
+        }
+      ],
+      "propertyDescriptors": [
+        {
+          "value": "",
+          "type": "String",
+          "label": "Expansions Base Path",
+          "description": "Path to the expansions folder",
+          "group": "",
+          "extraInformation": [],
+          "name": "ExpansionsPath"
+        }
+      ]
+    }
+  ],
+  "eventsFunctions": [
+    {
+      "description": "Load all available expansion pack metadata",
+      "fullName": "Load All Expansion Metadata",
+      "functionType": "Action",
+      "name": "LoadAllExpansions",
+      "sentence": "Load all expansion pack metadata",
+      "events": [],
+      "parameters": [],
+      "objectGroups": []
+    },
+    {
+      "description": "Get the total number of available expansion packs",
+      "fullName": "Get Expansion Count",
+      "functionType": "Expression",
+      "name": "GetExpansionCount",
+      "sentence": "",
+      "events": [],
+      "parameters": [],
+      "objectGroups": []
+    },
+    {
+      "description": "Get expansion title by ID",
+      "fullName": "Get Expansion Title",
+      "functionType": "StringExpression",
+      "name": "GetExpansionTitle",
+      "sentence": "",
+      "events": [],
+      "parameters": [
+        {
+          "description": "Expansion pack ID",
+          "name": "ExpansionID",
+          "type": "expression"
+        }
+      ],
+      "objectGroups": []
+    },
+    {
+      "description": "Get expansion discipline by ID",
+      "fullName": "Get Expansion Discipline",
+      "functionType": "StringExpression",
+      "name": "GetExpansionDiscipline",
+      "sentence": "",
+      "events": [],
+      "parameters": [
+        {
+          "description": "Expansion pack ID",
+          "name": "ExpansionID",
+          "type": "expression"
+        }
+      ],
+      "objectGroups": []
+    },
+    {
+      "description": "Get expansion description by ID",
+      "fullName": "Get Expansion Description",
+      "functionType": "StringExpression",
+      "name": "GetExpansionDescription",
+      "sentence": "",
+      "events": [],
+      "parameters": [
+        {
+          "description": "Expansion pack ID",
+          "name": "ExpansionID",
+          "type": "expression"
+        }
+      ],
+      "objectGroups": []
+    }
+  ]
+}

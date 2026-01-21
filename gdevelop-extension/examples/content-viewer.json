@@ -1,0 +1,149 @@
+{
+  "name": "Combine Research - Content Viewer Example",
+  "description": "Example GDevelop scene that displays the selected expansion pack's content",
+  "instructions": [
+    "1. Create a new scene named 'ContentViewer'",
+    "2. Add the following objects:",
+    "   - Sprite: Background",
+    "   - Sprite: GameManager (1x1 pixel, invisible)",
+    "   - Text: TitleDisplay (large, bold)",
+    "   - Text: DisciplineTag (smaller, italic)",
+    "   - Text: DescriptionDisplay (medium)",
+    "   - Text: ContentDisplay (scrollable text area)",
+    "   - Sprite: BackButton",
+    "3. Attach ContentNavigator behavior to GameManager",
+    "4. Add these events:"
+  ],
+  "events": [
+    {
+      "type": "comment",
+      "comment": "Load the selected expansion at scene start"
+    },
+    {
+      "conditions": [
+        {
+          "type": "BuiltinCommonInstructions::Once",
+          "parameters": []
+        }
+      ],
+      "actions": [
+        {
+          "type": "CombineResearch::ContentNavigator::LoadExpansionPack",
+          "parameters": [
+            "GameManager",
+            "GlobalVariable(SelectedExpansionID)",
+            "ContentNavigator"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "comment",
+      "comment": "Display content when loaded"
+    },
+    {
+      "conditions": [
+        {
+          "type": "CombineResearch::ContentNavigator::IsLoaded",
+          "parameters": ["GameManager", "ContentNavigator"]
+        }
+      ],
+      "actions": [
+        {
+          "type": "Text::SetString",
+          "parameters": [
+            "TitleDisplay",
+            "GameManager.ContentNavigator::GetCurrentTitle()",
+            "="
+          ]
+        },
+        {
+          "type": "Text::SetString",
+          "parameters": [
+            "DisciplineTag",
+            "GameManager.ContentNavigator::GetCurrentDiscipline()",
+            "="
+          ]
+        },
+        {
+          "type": "Text::SetString",
+          "parameters": [
+            "DescriptionDisplay",
+            "GameManager.ContentNavigator::GetCurrentDescription()",
+            "="
+          ]
+        },
+        {
+          "type": "Text::SetString",
+          "parameters": [
+            "ContentDisplay",
+            "GameManager.ContentNavigator::GetCurrentContent()",
+            "="
+          ]
+        }
+      ]
+    },
+    {
+      "type": "comment",
+      "comment": "Handle back button"
+    },
+    {
+      "conditions": [
+        {
+          "type": "BuiltinCommonInstructions::MouseButtonPressed",
+          "parameters": ["Left"]
+        },
+        {
+          "type": "BuiltinCommonInstructions::PickNearest",
+          "parameters": ["BackButton", "MouseX()", "MouseY()"]
+        }
+      ],
+      "actions": [
+        {
+          "type": "BuiltinCommonInstructions::ChangeScene",
+          "parameters": ["MenuScene"]
+        }
+      ]
+    },
+    {
+      "type": "comment",
+      "comment": "Scroll content with mouse wheel or arrow keys"
+    },
+    {
+      "conditions": [
+        {
+          "type": "BuiltinCommonInstructions::KeyPressed",
+          "parameters": ["Down"]
+        }
+      ],
+      "actions": [
+        {
+          "type": "ModVarObjet",
+          "parameters": ["ContentDisplay", "Y", "-", "10"]
+        }
+      ]
+    },
+    {
+      "conditions": [
+        {
+          "type": "BuiltinCommonInstructions::KeyPressed",
+          "parameters": ["Up"]
+        }
+      ],
+      "actions": [
+        {
+          "type": "ModVarObjet",
+          "parameters": ["ContentDisplay", "Y", "+", "10"]
+        }
+      ]
+    }
+  ],
+  "tips": [
+    "Use BBText objects for better text formatting",
+    "Add smooth scrolling with tweening",
+    "Implement text search/highlight functionality",
+    "Add bookmarking system using global variables",
+    "Consider text-to-speech integration for accessibility",
+    "Add share functionality to export content"
+  ]
+}

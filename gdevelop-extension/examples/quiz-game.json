@@ -1,0 +1,273 @@
+{
+  "name": "Combine Research - Quiz Game Example",
+  "description": "Example showing how to use expansion packs for educational quiz gameplay",
+  "instructions": [
+    "1. Create a new scene named 'QuizGame'",
+    "2. Add the following objects:",
+    "   - Sprite: Background",
+    "   - Sprite: GameManager",
+    "   - Text: QuestionText",
+    "   - Text: AnswerOptionA, AnswerOptionB, AnswerOptionC, AnswerOptionD",
+    "   - Text: ScoreDisplay",
+    "   - Text: FeedbackText",
+    "3. Attach ContentNavigator behavior to GameManager",
+    "4. Add these events:"
+  ],
+  "events": [
+    {
+      "type": "comment",
+      "comment": "Initialize quiz system"
+    },
+    {
+      "conditions": [
+        {
+          "type": "BuiltinCommonInstructions::Once",
+          "parameters": []
+        }
+      ],
+      "actions": [
+        {
+          "type": "CombineResearch::LoadAllExpansions",
+          "parameters": []
+        },
+        {
+          "type": "SetGlobalNumberVariable",
+          "parameters": ["Score", "=", "0"]
+        },
+        {
+          "type": "SetGlobalNumberVariable",
+          "parameters": ["QuestionsAsked", "=", "0"]
+        }
+      ]
+    },
+    {
+      "type": "comment",
+      "comment": "Load random expansion pack for question"
+    },
+    {
+      "conditions": [
+        {
+          "type": "BuiltinCommonInstructions::CompareNumbers",
+          "parameters": ["Variable(QuestionsAsked)", "<", "10"]
+        },
+        {
+          "type": "CombineResearch::ContentNavigator::IsLoaded",
+          "parameters": ["GameManager", "ContentNavigator"],
+          "inverted": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "SetNumberVariable",
+          "parameters": ["RandomExpansion", "=", "RandomInRange(1, 21)"]
+        },
+        {
+          "type": "CombineResearch::ContentNavigator::LoadExpansionPack",
+          "parameters": [
+            "GameManager",
+            "Variable(RandomExpansion)",
+            "ContentNavigator"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "comment",
+      "comment": "Generate question from expansion content"
+    },
+    {
+      "conditions": [
+        {
+          "type": "CombineResearch::ContentNavigator::IsLoaded",
+          "parameters": ["GameManager", "ContentNavigator"]
+        },
+        {
+          "type": "BuiltinCommonInstructions::CompareStrings",
+          "parameters": ["Variable(CurrentQuestion)", "=", ""]
+        }
+      ],
+      "actions": [
+        {
+          "type": "Text::SetString",
+          "parameters": [
+            "QuestionText",
+            "\"What discipline does this research belong to?\\n\\n\" + GameManager.ContentNavigator::GetCurrentDescription()",
+            "="
+          ]
+        },
+        {
+          "type": "SetStringVariable",
+          "parameters": [
+            "CorrectAnswer",
+            "=",
+            "GameManager.ContentNavigator::GetCurrentDiscipline()"
+          ]
+        },
+        {
+          "type": "SetStringVariable",
+          "parameters": ["CurrentQuestion", "=", "active"]
+        },
+        {
+          "type": "ModVarScene",
+          "parameters": ["QuestionsAsked", "+", "1"]
+        }
+      ]
+    },
+    {
+      "type": "comment",
+      "comment": "Generate answer options (mix correct + random)"
+    },
+    {
+      "conditions": [
+        {
+          "type": "BuiltinCommonInstructions::CompareStrings",
+          "parameters": ["Variable(CurrentQuestion)", "=", "active"]
+        },
+        {
+          "type": "BuiltinCommonInstructions::CompareStrings",
+          "parameters": ["Variable(AnswersGenerated)", "=", "no"]
+        }
+      ],
+      "actions": [
+        {
+          "type": "comment",
+          "comment": "Place correct answer in random position (1-4)"
+        },
+        {
+          "type": "SetNumberVariable",
+          "parameters": ["CorrectPosition", "=", "RandomInRange(1, 4)"]
+        },
+        {
+          "type": "comment",
+          "comment": "Fill other positions with random disciplines"
+        },
+        {
+          "type": "SetStringVariable",
+          "parameters": ["AnswersGenerated", "=", "yes"]
+        }
+      ]
+    },
+    {
+      "type": "comment",
+      "comment": "Check answer selection"
+    },
+    {
+      "conditions": [
+        {
+          "type": "BuiltinCommonInstructions::MouseButtonPressed",
+          "parameters": ["Left"]
+        },
+        {
+          "type": "BuiltinCommonInstructions::PickNearest",
+          "parameters": ["AnswerOptionA", "MouseX()", "MouseY()"]
+        }
+      ],
+      "actions": [
+        {
+          "type": "BuiltinCommonInstructions::If",
+          "parameters": ["Variable(CorrectPosition)", "=", "1"],
+          "subInstructions": [
+            {
+              "type": "ModVarScene",
+              "parameters": ["Score", "+", "10"]
+            },
+            {
+              "type": "Text::SetString",
+              "parameters": ["FeedbackText", "\"Correct! +10 points\"", "="]
+            }
+          ],
+          "elseInstructions": [
+            {
+              "type": "Text::SetString",
+              "parameters": ["FeedbackText", "\"Incorrect. Try the next one!\"", "="]
+            }
+          ]
+        },
+        {
+          "type": "SetStringVariable",
+          "parameters": ["CurrentQuestion", "=", ""]
+        },
+        {
+          "type": "SetStringVariable",
+          "parameters": ["AnswersGenerated", "=", "no"]
+        },
+        {
+          "type": "comment",
+          "comment": "Reset for next question"
+        }
+      ]
+    },
+    {
+      "type": "comment",
+      "comment": "Update score display"
+    },
+    {
+      "conditions": [],
+      "actions": [
+        {
+          "type": "Text::SetString",
+          "parameters": [
+            "ScoreDisplay",
+            "\"Score: \" + ToString(Variable(Score)) + \" | Question \" + ToString(Variable(QuestionsAsked)) + \"/10\"",
+            "="
+          ]
+        }
+      ]
+    },
+    {
+      "type": "comment",
+      "comment": "End quiz after 10 questions"
+    },
+    {
+      "conditions": [
+        {
+          "type": "BuiltinCommonInstructions::CompareNumbers",
+          "parameters": ["Variable(QuestionsAsked)", ">=", "10"]
+        }
+      ],
+      "actions": [
+        {
+          "type": "Text::SetString",
+          "parameters": [
+            "QuestionText",
+            "\"Quiz Complete!\\n\\nFinal Score: \" + ToString(Variable(Score)) + \"/100\"",
+            "="
+          ]
+        },
+        {
+          "type": "HideObject",
+          "parameters": ["AnswerOptionA", "yes"]
+        },
+        {
+          "type": "HideObject",
+          "parameters": ["AnswerOptionB", "yes"]
+        },
+        {
+          "type": "HideObject",
+          "parameters": ["AnswerOptionC", "yes"]
+        },
+        {
+          "type": "HideObject",
+          "parameters": ["AnswerOptionD", "yes"]
+        }
+      ]
+    }
+  ],
+  "tips": [
+    "Add a timer for time-based challenges",
+    "Track which expansions have been used to avoid repeats",
+    "Implement difficulty levels (title matching vs discipline matching vs description)",
+    "Add power-ups or hints that reveal partial information",
+    "Create leaderboards using global variables and local storage",
+    "Add visual effects for correct/incorrect answers",
+    "Consider multiplayer mode with split scores"
+  ],
+  "game_variations": [
+    "**Matching Game**: Match titles to disciplines",
+    "**Fill in the Blank**: Complete parts of descriptions",
+    "**Chronological Order**: Arrange conversations by logical progression",
+    "**Category Sort**: Drag expansions into discipline categories",
+    "**Speed Round**: Quick-fire questions with time pressure",
+    "**Story Mode**: Progress through all 21 expansions in order"
+  ]
+}
